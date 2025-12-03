@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LM Arena 圖卡設計工作室 - 風向風格版</title>
+    <style>
+        /* 新增：模仿風向株式會社的視覺風格 */
+        :root {
+            /* 主色調：模仿星芒的亮黃色/金色，用於強調和按鈕 */
+            --primary-color: #facc15; 
+            /* 背景色：動態的青色到綠色漸層 */
+            --bg-start: #00C6FF;   /* Bright Cyan */
+            --bg-end: #00D5A5;     /* Bright Teal Green */
+            --card-bg: #ffffff;
+            --border-radius: 10px;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            /* 應用風向的藍綠漸層背景 */
+            background: linear-gradient(to right, var(--bg-start), var(--bg-end));
+            color: #1f2937;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 700px;
+            padding: 35px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); /* 較深的陰影，使卡片更突出 */
+        }
+        h2 { 
+            text-align: center; 
+            color: var(--primary-color); /* 標題使用亮黃色強調 */
+            margin-top: 0; 
+            margin-bottom: 5px;
+        }
+        p.subtitle { text-align: center; color: #6b7280; margin-bottom: 30px; font-size: 0.95em; }
+        
+        .section-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #374151; /* 保持深色文字 */
+            border-left: 4px solid var(--primary-color); /* 左側邊框使用亮黃色 */
+            padding-left: 10px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.95em; color: #374151; }
+        
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 1px var(--primary-color);
+            outline: none;
+        }
+        textarea { height: 100px; resize: vertical; }
+        #modificationReqs { height: 60px; } 
+
+        /* 圖片上傳區塊樣式 */
+        .image-upload-area {
+            border: 2px dashed #00C6FF; /* 使用淺藍色邊框 */
+            background-color: #f0f8ff;
+            padding: 20px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .image-upload-area:hover { background-color: #e0f0ff; border-color: #00D5A5; }
+        
+        #imagePreviewsContainer {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column; 
+            gap: 15px;
+            align-items: center;
+        }
+        .image-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            border: 1px solid #e0f2f1;
+            border-radius: 6px;
+            width: 90%;
+            background: #f9f9f9;
+        }
+        .preview-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .image-item-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            flex-grow: 1;
+        }
+        .image-item-details select {
+            width: 100%;
+            max-width: 250px;
+            padding: 8px;
+            font-size: 14px;
+        }
+        .image-index {
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        input[type="file"] { display: none; }
+        .upload-label-text { color: #1e40af; font-weight: 600; } /* 使用深藍色 */
+        
+        /* 按鈕使用亮黃色強調色 */
+        button.generate-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color); /* 亮黃色 */
+            color: #1f2937; /* 黑色文字 */
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 4px 10px rgba(250, 204, 21, 0.4);
+            transition: background-color 0.2s;
+        }
+        button.generate-btn:hover { background-color: #eab308; } /* 較深的黃色 */
+
+        .output-area {
+            margin-top: 35px;
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            position: relative;
+            display: none;
+        }
+        pre { white-space: pre-wrap; word-wrap: break-word; font-family: monospace; font-size: 14px; margin: 0; }
+        .copy-btn {
+            background-color: #4b5563;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 10px;
+            float: right;
+        }
+
+        /* 提醒框使用淺色調 */
+        .alert-box {
+            background-color: #fefce8; /* 淺黃色背景 */
+            border-left: 5px solid #facc15; /* 亮黃色邊框 */
+            color: #b91c1c; 
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+            border-radius: 6px;
+            display: none;
+        }
+        .final-steps {
+            background-color: #e0f8f7; /* 淺青色背景 */
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            color: #0f766e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>LM Arena 圖卡設計工作室</h2>
+    <p class="subtitle">尺寸、獨立素材與修改要求，高度客製化您的視覺指令。</p>
+    
+    <div class="section-title">1. 圖卡內容與修改要求</div>
+    <div class="form-group">
+        <label for="cardTitle">主標題 (Headline)</label>
+        <input type="text" id="cardTitle" placeholder="例如：產品特點、活動公告...">
+    </div>
+    <div class="form-group">
+        <label for="cardContent">內文細節 (Body Content)</label>
+        <textarea id="cardContent" placeholder="輸入要顯示在圖卡上的詳細文字..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="modificationReqs">圖片主體修改要求 (選填)</label>
+        <textarea id="modificationReqs" placeholder="例如：請將人物的髮色改為銀色、把背景換成海灘..."></textarea>
+        <small style="color: #999;">此要求會套用於作為「主體」的圖片，或您希望 AI 繪製的主體。</small>
+    </div>
+
+    <div class="section-title">2. 視覺尺寸與素材</div>
+    
+    <div class="form-group">
+        <label for="aspectRatio">圖片尺寸比例 (Aspect Ratio)</label>
+        <select id="aspectRatio">
+            <option value="Square (1:1)">正方形 (1:1) - 適合社群貼文</option>
+            <option value="Vertical Poster (9:16)" selected>垂直海報 (9:16) - 適合手機故事/短影音</option>
+            <option value="Horizontal (16:9)">橫向寬螢幕 (16:9) - 適合網站橫幅</option>
+            <option value="Standard Display (4:3)">標準螢幕 (4:3)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="imageInput">選擇參考圖片素材</label>
+        <div class="image-upload-area" onclick="document.getElementById('imageInput').click()">
+            <span class="upload-label-text" id="uploadText">點擊此處選擇圖片 (Ctrl/Cmd 可選多張)</span>
+            <input type="file" id="imageInput" accept="image/*" multiple onchange="previewImage(event)">
+            <div id="imagePreviewsContainer">
+                </div>
+        </div>
+    </div>
+    
+    <button class="generate-btn" onclick="generatePrompt()">🚀 生成 AI 指令並複製 (Generate & Copy)</button>
+
+    <div id="uploadReminder" class="alert-box">
+        <strong>⚠️ 圖片素材提醒：</strong> 您已選取多張圖片，並設定了**獨立用途**。<br>
+        請務必在貼上指令前，於 LM Arena 對話框**手動依序上傳所有圖片**，順序很重要！
+    </div>
+
+    <div class="output-area" id="outputSection">
+        <button class="copy-btn" onclick="copyToClipboard()">再次複製</button>
+        <div style="font-weight: bold; margin-bottom: 10px;">📋 LM Arena 指令稿：</div>
+        <pre id="promptResult"></pre>
+    </div>
+
+    <div class="final-steps">
+        <strong>💡 最終操作步驟：</strong>
+        <ol>
+            <li>填寫內容，輸入主體修改要求。</li>
+            <li>指定**圖片尺寸**。</li>
+            <li>選擇圖片，並為**每張圖片**設定獨立用途。(風格將由圖片素材決定)</li>
+            <li>點擊「生成指令並複製」。</li>
+            <li>前往 <a href="https://lmarena.ai/" target="_blank">LM Arena Direct Chat</a>。</li>
+            <li>**【極重要】**請務必**依序上傳**您在網頁上選擇的圖片。</li>
+            <li>貼上指令，等待 AI 生成圖卡。</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    // 圖片用途選項的定義
+    const usageOptions = [
+        { value: 'none', label: '不指定用途 (AI自由運用)' },
+        { value: 'background', label: '作為背景圖 (Text Overlay)' },
+        { value: 'subject', label: '作為主要商品/人物 (Main Subject)' },
+        { value: 'style', label: '僅作為風格、配色參考 (Style Reference)' }
+    ];
+
+    // 圖片預覽功能 (支援多圖及獨立用途選單)
+    function previewImage(event) {
+        const input = event.target;
+        const container = document.getElementById('imagePreviewsContainer');
+        const uploadText = document.getElementById('uploadText');
+        const reminder = document.getElementById('uploadReminder');
+        
+        container.innerHTML = '';
+
+        if (input.files && input.files.length > 0) {
+            uploadText.textContent = `已選取 ${input.files.length} 張圖片 (點擊或拖曳可重新選取)`;
+            reminder.style.display = 'block'; 
+            
+            for (let i = 0; i < input.files.length; i++) {
+                const file = input.files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('image-item');
+                    itemDiv.setAttribute('data-index', i + 1); 
+                    
+                    // 修正點擊 Bug：阻止事件冒泡到 image-upload-area
+                    itemDiv.addEventListener('click', function(e) {
+                        e.stopPropagation(); 
+                    });
+
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.classList.add('preview-img');
+
+                    const detailsDiv = document.createElement('div');
+                    detailsDiv.classList.add('image-item-details');
+                    
+                    const indexSpan = document.createElement('span');
+                    indexSpan.classList.add('image-index');
+                    indexSpan.textContent = `第 ${i + 1} 張圖片 (${file.name})`;
+
+                    const select = document.createElement('select');
+                    select.classList.add('image-usage-select'); 
+                    
+                    usageOptions.forEach(optionData => {
+                        const option = document.createElement('option');
+                        option.value = optionData.value;
+                        option.textContent = optionData.label;
+                        select.appendChild(option);
+                    });
+                    
+                    detailsDiv.appendChild(indexSpan);
+                    detailsDiv.appendChild(select);
+
+                    itemDiv.appendChild(img);
+                    itemDiv.appendChild(detailsDiv);
+                    container.appendChild(itemDiv);
+                }
+                reader.readAsDataURL(file);
+            }
+        } else {
+            uploadText.textContent = `點擊此處選擇圖片 (Ctrl/Cmd 可選多張)`;
+            reminder.style.display = 'none';
+        }
+    }
+
+    function generatePrompt() {
+        const title = document.getElementById('cardTitle').value.trim() || "Creative Title";
+        const content = document.getElementById('cardContent').value.trim() || "Visual information card content will be placed here.";
+        const aspectRatio = document.getElementById('aspectRatio').value; 
+        const modificationReqs = document.getElementById('modificationReqs').value.trim(); 
+        
+        const usageSelects = document.querySelectorAll('.image-usage-select');
+        let imageInstructions = "";
+        const fileCount = usageSelects.length;
+
+        // 處理風格指令
+        let styleInstruction = "";
+        if (fileCount > 0) {
+            styleInstruction = "請**完全依照參考圖片**來定義美學風格、色彩與氛圍。";
+        } else {
+            // 如果沒有圖片，則使用預設風格，避免指令空泛
+            styleInstruction = "請使用 'Creative Graphic Design' 作為預設美學風格。";
+        }
+
+        if (fileCount > 0) {
+            imageInstructions = `[MATERIAL INSTRUCTION - ${fileCount} Images Total]:
+我已依序上傳了 ${fileCount} 張圖片。請嚴格按照以下列表中的獨立指示，運用每一張圖片。
+
+--- 圖片用途清單 ---`;
+            
+            usageSelects.forEach((select, index) => {
+                const usage = select.value;
+                const fileNumber = index + 1;
+                let instructionDetail = "";
+
+                if (usage === 'background') {
+                    instructionDetail = `**第 ${fileNumber} 張圖片 (File ${fileNumber})**：請將其作為**唯一的背景圖**。必須將文字清晰地疊加在上面，確保高對比度。`;
+                } else if (usage === 'subject') {
+                    instructionDetail = `**第 ${fileNumber} 張圖片 (File ${fileNumber})**：請將其作為**主要商品或人物**的主體素材，並將其融入設計中。`;
+                } else if (usage === 'style') {
+                    instructionDetail = `**第 ${fileNumber} 張圖片 (File ${fileNumber})**：僅用於分析其**色彩、光線和藝術風格**。不要直接使用圖片內容，只需模仿其風格元素。`;
+                } else {
+                    instructionDetail = `**第 ${fileNumber} 張圖片 (File ${fileNumber})**：無特定用途，請自由決定如何將其融入設計。`;
+                }
+                imageInstructions += `\n* ${instructionDetail}`;
+            });
+            imageInstructions += `\n--- 清單結束 ---`;
+        } else {
+            imageInstructions = `[MATERIAL INSTRUCTION]: 未提供外部圖片。`;
+        }
+        
+        // 組合額外要求
+        let modificationBlock = '';
+        if (modificationReqs) {
+            modificationBlock = `\n\n**【主體/人物變更要求】**\n請在生成圖像時，將以下要求應用於主要人物或圖像的主體上：\n- ${modificationReqs}\n`;
+        }
+
+        // 組合最終 Prompt
+        const prompt = `請扮演一位專業的平面設計師。你的唯一任務是生成一張結構化的資訊圖卡。
+請勿輸出任何對話，只輸出最終圖像。
+
+**設計目標：**
+1.  **尺寸比例 (Aspect Ratio):** ${aspectRatio}
+2.  **美學風格：** ${styleInstruction}
+3.  **文字要求：** 顯示的文字必須**清晰、可讀、粗體，並與設計完美融合**。使用專業的排版設計技巧。
+${modificationBlock}
+${imageInstructions}
+
+**必須準確顯示的文字內容：**
+- **標題 (HEADLINE)：** "${title}" (置於頂部或中心明顯位置)。
+- **內文 (BODY TEXT)：** "${content}" (置於次要清晰區域)。
+
+**輸出：** 根據以上所有規範，生成最終圖像。`;
+
+        document.getElementById('promptResult').textContent = prompt;
+        document.getElementById('outputSection').style.display = 'block';
+
+        // 複製到剪貼簿並彈出提示
+        navigator.clipboard.writeText(prompt).then(() => {
+            alert('✨ 指令已自動複製到剪貼簿！\n\n請前往 LM Arena (Direct Chat) 貼上。\n\n**重要提醒：您必須嚴格依序上傳所有圖片！**');
+        });
+    }
+    
+    // 獨立複製按鈕功能 (備用)
+    function copyToClipboard() {
+        const text = document.getElementById('promptResult').textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('指令已複製！請去 LM Arena 貼上。');
+        });
+    }
+</script>
+
+</body>
+</html>
